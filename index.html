@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Matrix Birthday</title>
+    <style>
+        body, html {
+            margin: 0; padding: 0; 
+            width: 100%; height: 100%;
+            background-color: #000; overflow: hidden;
+        }
+
+        canvas {
+            display: block;
+        }
+
+        /* حاوية الاستيكر النهائي */
+        #final-screen {
+            position: absolute;
+            top: 50%; left: 50%;
+            transform: translate(-50%, -50%);
+            display: none;
+            text-align: center;
+            z-index: 100;
+        }
+
+        #sticker {
+            width: 250px;
+            animation: bounce 0.8s infinite alternate ease-in-out;
+        }
+
+        @keyframes bounce {
+            from { transform: translateY(0); }
+            to { transform: translateY(-20px); }
+        }
+    </style>
+</head>
+<body>
+
+    <canvas id="canvas"></canvas>
+    
+    <div id="final-screen">
+        <img id="sticker" src="https://media.tenor.com/On7tT96U_mAAAAAi/milk-mocha.gif" alt="Birthday Cats">
+    </div>
+
+    <script>
+        const canvas = document.getElementById('canvas');
+        const ctx = canvas.getContext('2d');
+
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+
+        const letters = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789$#%@&*+-/";
+        const fontSize = 14;
+        const columns = Math.floor(canvas.width / fontSize);
+        const drops = Array(columns).fill(1);
+
+        let currentText = "3";
+        let step = 0;
+        const sequence = ["3", "2", "1", "HAPPY", "BIRTHDAY", "TO", "YOU"];
+        let isFinal = false;
+
+        function draw() {
+            // تأثير التلاشي للخلفية
+            ctx.fillStyle = "rgba(0, 0, 0, 0.1)";
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+            // رسم مصفوفة الرموز
+            ctx.font = fontSize + "px monospace";
+            for (let i = 0; i < drops.length; i++) {
+                const text = letters.charAt(Math.floor(Math.random() * letters.length));
+                
+                // تحديد لون الرموز (وردي ساطع)
+                ctx.fillStyle = "#FF1493"; 
+                ctx.fillText(text, i * fontSize, drops[i] * fontSize);
+
+                if (drops[i] * fontSize > canvas.height && Math.random() > 0.975) {
+                    drops[i] = 0;
+                }
+                drops[i]++;
+            }
+
+            // رسم النص المفرغ في المنتصف
+            if (!isFinal) {
+                ctx.save();
+                ctx.font = "bold 120px Arial";
+                ctx.textAlign = "center";
+                ctx.textBaseline = "middle";
+                
+                // تأثير التوهج للنص
+                ctx.shadowBlur = 20;
+                ctx.shadowColor = "#FF69B4";
+                ctx.fillStyle = "white"; 
+                ctx.fillText(currentText, canvas.width / 2, canvas.height / 2);
+                ctx.restore();
+            }
+        }
+
+        // إدارة تتابع الكلمات (نفس توقيت الفيديو)
+        const textTimer = setInterval(() => {
+            step++;
+            if (step < sequence.length) {
+                currentText = sequence[step];
+            } else {
+                clearInterval(textTimer);
+                triggerFinalStage();
+            }
+        }, 1000);
+
+        function triggerFinalStage() {
+            isFinal = true;
+            // مسح الشاشة لإظهار الاستيكر
+            setTimeout(() => {
+                document.getElementById('final-screen').style.display = 'block';
+                // تغيير لون الماتريكس في النهاية ليكون أخف
+                letters = "♥✨🎂🎈"; 
+            }, 500);
+        }
+
+        setInterval(draw, 40);
+
+        window.addEventListener('resize', () => {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight
